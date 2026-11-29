@@ -68,9 +68,19 @@ The deployment profile and ESP are configured during stage 02, before the VM is 
 | Intune device record | Present, corporate-owned, managed by Intune |
 | Entra device record | Enabled, Microsoft Entra joined |
 | Compliance | Intune showed In grace period; Entra showed Yes in a separate capture |
-| Client-side diagnostic evidence | Not collected for this run; commands supplied as a follow-up runbook |
+| Client-side diagnostic evidence | Collected
 
 The screenshots are from the lab and have been redacted. They do not establish that every required application, certificate or policy was successfully delivered, or that Conditional Access was tested.
+
+### Client-Side Technical Validation
+
+- Microsoft Entra device identity using `dsregcmd /status`.
+- Primary Refresh Token (PRT) and SSO state inspection.
+- Device identity and MDM enrollment certificate inspection.
+- Correlation between cloud-side and client-side enrollment artifacts.
+
+Detailed evidence and technical explanations are available in
+[Enrollment Validation and Results](docs/08-enrollment-validation.md).
 
 > **Lab boundary:** This is a functional UTM demonstration, not a statement of Microsoft production support for UTM. Virtual TPM does not make VM-based self-deploying or pre-provisioning Autopilot supported. The observed 40 GiB disk is below the published Windows 11 storage minimum. Do not reproduce that sizing in a new deployment.
 
