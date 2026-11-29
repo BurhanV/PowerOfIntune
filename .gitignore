@@ -1,0 +1,19 @@
+# macOS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Temporary files
+*.tmp
+*.bak
+
+# Environment variables and secrets
+.env
+.env.*
+*.pfx
+*.p12
+*.key
+
+# Private working directories
+RawScreenshots/
+ImplementationNotes/
