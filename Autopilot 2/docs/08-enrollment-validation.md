@@ -1,0 +1,4 @@
+Once the ESP page is completed, that means your device is now enrolled into Intune.
+Compliance might still show in-grace period as it is still validating other requirements in the background. However, you can see the machine and it's applied configuraiton and apps on Intune now.
+So this is how you can enroll a Windows device on Apple Silicon chip using UTM for testing purposes. 
+Post device is enrolled, you can open Company Portal application and perform sync to ensure if anything is still pending to be delivered can be enforced quickly. However, this may not be needed for new enrolled devices as checks are performed quite faster than a standard/regular device, also sync has improved as per new IC3 protocal.
