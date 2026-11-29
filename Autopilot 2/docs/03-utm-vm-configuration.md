@@ -1,8 +1,0 @@
-UTM is an free tool for virtualization. You can emulate or virtualize any operating system. I have also tried emulating server through UTM, however, due to less hardware capabilities it was operating a bit slow, but there are endless possibilities to it. Link to download: https://getutm.app
-Once you have the application installed on your machine, you would also need an application to get you the latest iso: CrystalFetch, you can review UTM documentation on how to get this. Once you've downloaded the latest ISO, we can start the configuration.
-Select Virtualize > Windows > Select the boot image > Ensure spice tool is checked, this is helpful > 4GB > 40GB is enough.
-Now open the VM settings and it is important for us to assign a serial number to the machine. Ideally, on some silicon chips it will capture automatically, however, for M1 we have to assign it manually before we initialize boot.
-Hence go to QEMU > Arguments and scroll to the bottom and click on NEW and add the following: -smbios and hit enter, then type: type=1,serial=XXXXXXXX where serial number can be generated from any website using any search engine.  I had generated from this link: https://www.barcodeocean.com/serial-number-generator
-We are also enabling TPM2.0 in our case here.
-THat's it now you are done with the configuration for UTM.
-You can perform few more configurations, if you've few more VM's to enroll and want to ensure an isolate network between them or shared network between them without host interference, that is also possible using Network option. You can customize some of the settings here based on the requirement. For now we will keep it simple.
