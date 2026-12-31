@@ -53,6 +53,30 @@ Get-ChildItem -LiteralPath 'C:\ProgramData\bvwmdm\AppLogs' -Filter 'ODC_*' -File
 
 The script catches errors without explicitly returning a failure exit code. Intune status alone cannot confirm that a ZIP was created.
 
+## Lab example
+
+These screenshots show the checks for one Windows lab device. Device identifiers have been cropped or masked.
+
+### 1. Check the Intune action
+
+In **Device action status**, the **Run remediation** request shows **Complete**. Confirm the output separately on the endpoint.
+
+![Intune Run remediation action with a Complete request status](screenshots/01-intune-status.png)
+
+### 2. Find the ZIP and run log
+
+Open `C:\ProgramData\bvwmdm\AppLogs`. This run produced a 29,129 KB ZIP and a 28 KB text log. Archive size varies by device.
+
+![Windows File Explorer showing the timestamped ODC ZIP and run log](screenshots/02-local-output.png)
+
+### 3. Inspect the archive and arrange transfer
+
+Open the ZIP and check its `Intune` folder. This example contains command output, event logs, files and registry data.
+
+![Intune archive containing Commands, EventLogs, Files and RegistryKeys](screenshots/03-archive-contents.png)
+
+**The script automates collection only.** The ZIP stays on the endpoint. If IT has no approved remote retrieval method, ask the user to share the ZIP through an approved secure channel, provided they can access the folder. Keep diagnostic archives out of public repositories and issue reports.
+
 ## Troubleshooting and cleanup
 
 - **Package missing** — Check scope tags, Remediations licensing, device visibility and the operator's **Remote tasks → Run remediation** and **Organization → Read** permissions.
