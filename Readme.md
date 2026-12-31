@@ -6,7 +6,7 @@ PowerShell tools and a Windows Autopilot lab for Microsoft Intune administrators
 
 | Task | Project | How it runs |
 | --- | --- | --- |
-| Collect an ODC archive for one support case | [Intune ODC log collector](Scripts/ODCLogCollection/README.md) | On demand · detection only |
+| Collect an ODC archive for one support case | [Intune ODC log collector](ODCLogCollection/README.md) | On demand · detection only |
 | Investigate a nearly full C: drive | [Storage discovery](ScanDiskForLowStorage/README.md) | Detection only |
 | Provision Windows 11 ARM64 on Apple Silicon | [Autopilot lab](Autopilot/README.md) | Guided lab |
 | Install or replace shared printers | [Printer mapping](Printer%20Mapping/Readme.md) | Two separate user-context pairs |
