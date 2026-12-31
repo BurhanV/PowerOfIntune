@@ -61,7 +61,7 @@ The diagram is a conceptual representation of the documented service relationshi
 
 During OOBE Windows contacts the Autopilot deployment service (also referred to as the Device Deployment Service or DDS). The service provides deployment settings before the user's organizational sign-in. Entra handles authentication and device join; Intune supplies MDM configuration and management after enrollment. These are related but not identical control-plane operations. The hardware hash is not the same as the Entra device ID or the `[ZTDId]` physical-ID marker used in dynamic device groups.
 
-The lab screenshots demonstrate these stages in the portals. A detailed protocol trace, certificates and Windows event logs were not collected, so this architecture describes the expected workflow rather than claiming to have independently traced every exchange.
+The lab screenshots demonstrate these stages in the portals. [Client validation](08-enrollment-validation.md) also documents device identity and certificate inspection. The lab did not capture a full protocol trace or Windows event logs, so the sequence describes the expected workflow.
 
 ## References
 

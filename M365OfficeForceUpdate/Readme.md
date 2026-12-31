@@ -1,204 +1,32 @@
-# Microsoft 365 Office Patching - Intune Proactive Remediation
+# Microsoft 365 Apps Click-to-Run updates
 
-## Overview
+[OfficePatching_Detection.ps1](OfficePatching_Detection.ps1) compares the local Office installation with update policy. [OfficePatching_Remediation.ps1](OfficePatching_Remediation.ps1) can change the local channel configuration, restart services and request an update.
 
-This solution provides automated detection and remediation for Microsoft 365 Apps (Click-to-Run) patch compliance through Intune's Proactive Remediation feature. It ensures devices maintain the organizational target version and are properly configured for automatic updates.
+> **Save work first.** The update command includes `forceappshutdown="true"`. Open Office applications may close and unsaved changes may be lost. Schedule a pilot during a maintenance window.
 
-The two-script approach follows Intune's proactive remediation pattern:
-- **Detection Script**: Identifies non-compliant devices
-- **Remediation Script**: Automatically fixes compliance issues
+## Check your configuration
 
----
+- Review `UpdateTargetVersion` and `updatebranch` under `HKLM\SOFTWARE\Policies\Microsoft\office\16.0\common\officeupdate`. The target comes from policy. Resolve missing or invalid values at the policy source.
+- Both scripts assume `Deferred` and an Office CDN URL ending in `7ffbc6bf-bc32-4f92-8982-f9dd17fd3114`. Compare these with the intended channel before assigning the package. If adapting it, align `$ExpectedBranch` in both scripts, `$ExpectedChannelURL` in detection and `$desiredCDN` in remediation.
+- Record `CDNBaseUrl`, `UpdateChannel`, `UpdatesEnabled` and `VersionToReport` under `HKLM\SOFTWARE\Microsoft\Office\ClickToRun\Configuration`. Check which management service controls Office updates.
 
-## Script Descriptions
+## Pilot and monitor
 
-### OfficePatching_Detection.ps1
+1. Run detection alone on a test installation. Review the policy, installed build, Click-to-Run binaries, task and network checks in its log.
+2. When ready, use a [Remediations pair](../Readme.md#deploy-a-pilot) running as SYSTEM in 64-bit PowerShell. Detection exits 1 when it reports issues.
+3. Remediation can rewrite the channel values, enable updates, start **Office Automatic Updates 2.0** and restart **ClickToRunSvc** and **BITS**. These actions can interrupt other transfers. The update path uses OfficeC2RClient and can wait 15 minutes before checking again.
+4. Inspect the latest logs. The scripts clean up matching logs older than two days.
 
-**Purpose**: Evaluates whether Microsoft 365 Apps meet organizational patching requirements.
+   ```powershell
+   Get-ChildItem 'C:\ProgramData\Scripts' -Filter 'OfficePatching-*.log' |
+       Sort-Object LastWriteTime -Descending |
+       Select-Object -First 6 Name, LastWriteTime
+   Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration' |
+       Select-Object VersionToReport, UpdateChannel, CDNBaseUrl, UpdatesEnabled
+   ```
 
-**Exit Codes**:
-- `0` = Compliant (no remediation needed)
-- `1` = Non-Compliant (remediation required)
+5. Compare the resulting build with your approved target and rerun detection. Remediation can exit 0 even when the build remains behind. If the channel changes unexpectedly, stop assignments and restore the approved policy. Restoring registry values alone does not roll back a build.
 
-**Compliance Checks**:
-- Office Update policy settings presence
-- UpdateTargetVersion policy configuration
-- Update branch alignment with expected channel
-- CDN configuration for Click-to-Run
-- UpdateChannel configuration
-- UpdatesEnabled state
-- Installed Office version vs. target version
-- Scheduled task status for Office Automatic Updates
-- Network connectivity to Microsoft Office CDN
-- Binary presence and versions of core Click-to-Run components
+[Microsoft 365 Apps update channels](https://learn.microsoft.com/en-us/microsoft-365-apps/updates/overview-update-channels)
 
-**Logging**: `C:\ProgramData\Scripts\OfficePatching-Detection-<timestamp>.log`
-
----
-
-### OfficePatching_Remediation.ps1
-
-**Purpose**: Enforces Microsoft 365 Apps update configuration and triggers updates when necessary.
-
-**Remediation Actions**:
-- Captures pre-remediation system state
-- Validates Office Click-to-Run configuration
-- Corrects CDNBaseUrl and UpdateChannel settings (set to Semi-Annual Enterprise Channel)
-- Ensures UpdatesEnabled is properly configured
-- Validates update branch configuration
-- Restarts relevant services (ClickToRunSvc and BITS)
-- Ensures Office Automatic Updates scheduled task is running
-- Tests connectivity to Microsoft Office CDN
-- Forces an Office update using OfficeC2RClient when required
-- Captures post-remediation configuration state
-- Logs binary versions before and after remediation
-
-**Logging**: `C:\ProgramData\Scripts\OfficePatching-Remediation-<timestamp>.log`
-
-**Note**: This script is idempotent and safe to run repeatedly.
-
----
-
-## Deployment Instructions
-
-### Prerequisites
-
-- Intune Tenant access with rights to create Proactive Remediations
-- Devices must have Microsoft 365 Apps (Click-to-Run) installed
-- PowerShell 5.0 or higher
-- Script runs in system context, as registry changes require admin rights.
-
-### Deployment Steps
-
-#### 1. Deploy Detection and Remediation Scripts
-
-1. In [Intune admin center](https://aka.ms/intuneportal), navigate to:
-   - **Devices** > **Scripts and remediations** > **Proactive remediations**
-
-2. Click **Create**
-
-3. Configure the following:
-   - **Name**: `Microsoft 365 Patching - Detection`
-   - **Description**: Detects Microsoft 365 Apps patch compliance
-   - **Publisher**: Your organization
-   - **Script category**: `Microsoft Office Updates`
-
-4. Under **Settings**:
-   - **Run this script using the logged-in credentials**: `No`
-   - **Enforce script signature check**: `No` (unless you sign the script)
-   - **Run script in 64-bit PowerShell Host**: `Yes`
-
-5. In **Detection script**, copy and paste the full content of `OfficePatching_Detection.ps1`
-
-5. In **Remediation script**, Copy and paste the full content of `OfficePatching_Remediation.ps1`
-
-6. Click **Next** and verify your device assignments (Mostly targeted at device level).
-
-7. Click **Save**
-
----
-
-## Monitoring and Troubleshooting
-
-### View Remediation Status in Intune
-
-1. **Devices** > **Scripts and remediations** > **Proactive remediations**
-2. Select **Microsoft 365 Patching - Detection**
-3. View the **Overview** tab for device compliance status
-4. Click individual devices for detailed execution logs
-
-### Check Logs on Device
-
-Logs are stored locally on device:
-- Detection Log: `C:\ProgramData\Scripts\OfficePatching-Detection-<timestamp>.log`
-- Remediation Log: `C:\ProgramData\Scripts\OfficePatching-Remediation-<timestamp>.log`
-
-**Access logs via PowerShell**:
-```powershell
-# View most recent detection log
-Get-ChildItem -Path "C:\ProgramData\Scripts" -Filter "OfficePatching-Detection-*.log" -ErrorAction SilentlyContinue | 
-Sort-Object CreationTime -Descending | 
-Select-Object -First 1 | 
-Get-Content
-
-# View most recent remediation log
-Get-ChildItem -Path "C:\ProgramData\Scripts" -Filter "OfficePatching-Remediation-*.log" -ErrorAction SilentlyContinue | 
-Sort-Object CreationTime -Descending | 
-Select-Object -First 1 | 
-Get-Content
-```
-
-## Configuration Notes
-
-### Update Channel Configuration
-
-The remediation script is configured to enforce the **Semi-Annual Enterprise Channel**. To modify this:
-
-1. Edit `OfficePatching_Remediation.ps1`
-2. Locate the CDNBaseUrl and UpdateChannel settings
-3. Modify the channel values according to your organization's policy
-
-**Available Channels**:
-- Semi-Annual Enterprise Channel (SEMB)
-- Current Channel (CMR)
-- Monthly Enterprise Channel (MEAC)
-
-### Log Retention
-
-Both scripts automatically clean up log files older than **2 days** to prevent disk space issues.
-
-To adjust retention period, modify the cleanup logic in both scripts.
-
----
-
-## Manual Testing
-
-### Test Detection Script
-
-```powershell
-# Run detection script manually
-powershell.exe -ExecutionPolicy Bypass -NoProfile -File "C:\path\to\OfficePatching_Detection.ps1"
-
-# Check exit code
-$LASTEXITCODE
-```
-
-### Test Remediation Script
-
-```powershell
-# Run remediation script manually
-powershell.exe -ExecutionPolicy Bypass -NoProfile -File "C:\path\to\OfficePatching_Remediation.ps1"
-```
-
----
-
-## Technical Details
-
-### Event Logging
-
-Both scripts create Windows Event Log entries for auditing:
-- Detection Script Source: `OfficePatchingDetectionScript`
-- Remediation Script Source: `OfficePatchingRemediationScript`
-- Log Name: `OfficePatchingDetection` and `OfficePatchingRemediation`
-
-### Services and Tasks
-
-Scripts interact with the following:
-- **Service**: `ClickToRunSvc` (Office Click-to-Run Service)
-- **Service**: `BITS` (Background Intelligent Transfer Service)
-- **Scheduled Task**: Office Automatic Updates task
-- **Binary**: `OfficeC2RClient.exe` (Click-to-Run Client)
-
-### API References
-
-- [Microsoft 365 Apps Update Channels Overview](https://learn.microsoft.com/deployoffice/updates/overview-update-channels)
-- [Update Target Version for Microsoft 365 Apps](https://learn.microsoft.com/deployoffice/updates/update-target-version)
-
----
-
-## Author & Version
-
-- **Author**: Burhan Vejalpurwala
-- **Version**: 1.0
-- **Created**: March 2026
-- **Purpose**: Intune Proactive Remediation for Microsoft 365 Apps Patch Compliance
+**Author** · Burhan Vejalpurwala · Version 1.0 · March 2026

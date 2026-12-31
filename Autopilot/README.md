@@ -1,6 +1,6 @@
 # Windows Autopilot on Apple Silicon | Microsoft Intune Lab
 
-An end-to-end **classic Windows Autopilot, user-driven Microsoft Entra join** implementation on a Windows 11 ARM64 virtual machine running on an Apple MacBook M1 with UTM. This project records a completed lab run on 29 November 2026, from tenant preparation to cloud-side enrollment validation.
+An end-to-end **classic Windows Autopilot, user-driven Microsoft Entra join** implementation on a Windows 11 ARM64 virtual machine running on an Apple MacBook M1 with UTM. This project records a completed lab run on 29 November 2026, from tenant preparation to cloud and client-side enrollment validation.
 
 ## What this project demonstrates
 
@@ -9,7 +9,7 @@ An end-to-end **classic Windows Autopilot, user-driven Microsoft Entra join** im
 - Registering a device using its hardware hash and a community PowerShell script.
 - Tracking the Autopilot profile assignment, organization-branded OOBE and Enrollment Status Page (ESP).
 - Validating the resulting Microsoft Entra joined and Intune-managed device.
-- Identifying relevant client-side diagnostics for future troubleshooting.
+- Checking device identity, Primary Refresh Token state and certificates on the client.
 
 ## Lab environment
 
@@ -43,6 +43,8 @@ flowchart TD
 
 ## Documentation
 
+[Enrollment flow](architecture/enrollment-flow.md) · [Script references](scripts/README.md) · [Screenshots](screenshots/README.md) · [All projects](../Readme.md)
+
 | Stage | Implementation guide |
 |---|---|
 | 01 | [Lab architecture and enrollment lifecycle](docs/01-lab-architecture.md) |
@@ -68,7 +70,7 @@ The deployment profile and ESP are configured during stage 02, before the VM is 
 | Intune device record | Present, corporate-owned, managed by Intune |
 | Entra device record | Enabled, Microsoft Entra joined |
 | Compliance | Intune showed In grace period; Entra showed Yes in a separate capture |
-| Client-side diagnostic evidence | Collected
+| Client-side diagnostic evidence | Collected |
 
 The screenshots are from the lab and have been redacted. They do not establish that every required application, certificate or policy was successfully delivered, or that Conditional Access was tested.
 
